@@ -1,5 +1,4 @@
 ## English
-
 - [Home](Home)
 - [Getting Started](Getting-Started)
 - [Installation](Installation)
@@ -16,10 +15,15 @@
   - [Snes9x](Snes9x)
   - [Mesen](Mesen)
 - [Troubleshooting](Troubleshooting)
+
+## Developer Center
 - [Developer Guide](Developer-Guide)
+  - [Architecture Overview](Architecture-Overview)
+  - [Adapter Development](Adapter-Development)
+  - [Language Pack Development](Language-Pack-Development)
+  - [Contributing Guide](Contributing-Guide)
 
 ## 简体中文
-
 - [首页](CN-Home)
 - [快速开始](CN-Getting-Started)
 - [安装指南](CN-Installation)
@@ -36,4 +40,10 @@
   - [Snes9x](CN-Snes9x)
   - [Mesen](CN-Mesen)
 - [故障排查](CN-Troubleshooting)
+
+## 开发者中心
 - [开发者指南](CN-Developer-Guide)
+  - [内部架构概览](CN-Architecture-Overview)
+  - [适配器开发](CN-Adapter-Development)
+  - [语言包开发](CN-Language-Pack-Development)
+  - [贡献指南](CN-Contributing-Guide)
