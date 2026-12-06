@@ -1,0 +1,1 @@
+Welcome to the Cheat-Engine-Emulator-Memory-Plugin wiki!
