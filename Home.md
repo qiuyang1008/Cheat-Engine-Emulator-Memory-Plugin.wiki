@@ -41,6 +41,16 @@ See [Supported Emulators](Supported-Emulators) for the overview and individual a
 6. [Address Compatibility](Address-Compatibility) — understand console-native address layouts and cheat-code limitations.
 7. [Troubleshooting](Troubleshooting) — diagnose common setup and mapping issues.
 
+## Developer Center
+
+The Developer Center collects the technical documentation for contributors who want to understand the codebase, extend an adapter, add a language pack, or submit changes.
+
+1. [Developer Guide](Developer-Guide) — repository structure, extension points, shared interfaces, and development workflow.
+2. [Architecture Overview](Architecture-Overview) — startup sequence, adapter lifecycle, mapping flow, and Cheat Engine integration.
+3. [Adapter Development](Adapter-Development) — adapter metadata, required functions, matching logic, scanning, and cleanup.
+4. [Language Pack Development](Language-Pack-Development) — language file structure, loading rules, and translation conventions.
+5. [Contributing Guide](Contributing-Guide) — issue reports, pull requests, testing expectations, and contribution requirements.
+
 ## Important limitations
 
 - EmuRPM maps emulator-process memory; it does not emulate a console CPU/GPU or execute a console cheat engine.
@@ -54,6 +64,7 @@ See [Supported Emulators](Supported-Emulators) for the overview and individual a
 - [Repository](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin)
 - [Releases](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/releases)
 - [Issue tracker](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/issues)
+- [Pull Requests](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/pulls)
 - [License: GPL-3.0](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/LICENSE)
 
-**Documentation baseline:** the repository manifest currently identifies the core script as version `2.1.0`. Always check the Releases page for the version you are using.
+**Documentation baseline:** `v2.2.0` (latest release at the time of this update). Check the [Releases page](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/releases) for newer versions.

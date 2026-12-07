@@ -29,7 +29,7 @@ EmuRPM 可以识别受支持的模拟器进程，结合模拟器自身的运行�
 | Snes9x | Super Nintendo / SFC |
 | Mesen | NES 及其他多种 8/16 位主机核心 |
 
-完整说明见 [已支持模拟器](Supported-Emulators)，具体内存区域请查看各模拟器独立页面。
+完整说明见[已支持模拟器](Supported-Emulators)，具体内存区域请查看各模拟器独立页面。
 
 ## 建议阅读顺序
 
@@ -40,6 +40,16 @@ EmuRPM 可以识别受支持的模拟器进程，结合模拟器自身的运行�
 5. [内存扫描与数值类型](CN-Scanning-and-Value-Types)：在 CE 中使用映射内存进行扫描。
 6. [地址兼容性](CN-Address-Compatibility)：理解游戏机原生地址及金手指兼容边界。
 7. [故障排查](CN-Troubleshooting)：解决常见安装和映射问题。
+
+## 开发者中心
+
+开发者中心汇总面向项目贡献者的技术文档，适用于希望了解代码结构、扩展模拟器适配器、添加语言包或参与代码维护的开发者。
+
+1. [开发者指南](CN-Developer-Guide)：仓库结构、扩展入口、共享接口及开发流程。
+2. [内部架构概览](CN-Architecture-Overview)：启动过程、适配器生命周期、映射流程及 Cheat Engine 集成方式。
+3. [适配器开发](CN-Adapter-Development)：适配器元数据、必需函数、进程匹配、内存扫描及清理流程。
+4. [语言包开发](CN-Language-Pack-Development)：语言文件结构、加载规则和翻译约定。
+5. [贡献指南](CN-Contributing-Guide)：问题反馈、Pull Request、测试要求及贡献规范。
 
 ## 重要限制
 
@@ -54,6 +64,7 @@ EmuRPM 可以识别受支持的模拟器进程，结合模拟器自身的运行�
 - [项目仓库](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin)
 - [Releases 发布页](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/releases)
 - [问题反馈](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/issues)
+- [Pull Requests](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/pulls)
 - [开源协议：GPL-3.0](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/LICENSE)
 
-**文档对应基线：** 当前仓库 manifest 中核心脚本标记为 `2.1.0`。使用时请以实际安装版本及 Releases 发布页为准。
+**文档对应基线：** `v2.2.0`（本次更新时的最新发布版本）。如有新版本，请以 [Releases 发布页](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/releases)为准。
