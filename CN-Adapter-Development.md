@@ -2,7 +2,7 @@
 
 [English](Adapter-Development) | 简体中文
 
-本页说明如何为当前 EmuRPM 源码添加模拟器适配器。文档对应核心版本 **2.1.0** 的实际实现，不代表项目已经发布稳定、带版本号的适配器 SDK。
+本页根据仓库 Git Tag `v3.0.0` 说明当前适配器约定。这是源码层面的集成方式，不是稳定且单独版本化的适配器 SDK。依赖具体签名前，请检查目标源码版本。
 
 ## 1. 开发前准备
 
@@ -28,7 +28,7 @@ autorun/emurpm/adapters/
 autorun/emurpm/adapters/exampleemu.lua
 ```
 
-核心程序会枚举该目录中的 Lua 文件，加载并执行，然后在返回值是带有 `id` 字段的表时尝试注册。文件加载失败、执行出错或接口不符合要求时，会输出日志。
+核心程序会枚举该目录中的 Lua 文件，加载并执行，然后将带有 `id` 字段的返回表交给 `emurpm.registerAdapter()` 校验。文件加载失败、执行出错或接口不符合要求时，会输出日志。适配器文件应返回适配器表，由加载器完成注册；不要在适配器代码中重复注册。
 
 适配器文件应返回适配器表：
 
@@ -114,8 +114,10 @@ emurpm.syncAdapterRegions(adapter, regionList, scanOpts, previewOnly)
 | `be2` | 启用 2 Byte Big Endian 数值类型 |
 | `be3` | 启用 3 Byte Big Endian 数值类型 |
 | `be4` | 启用 4 Byte Big Endian 数值类型 |
+| `floatBE` | 启用 Float Big Endian |
+| `doubleBE` | 启用 Double Big Endian |
 | `noFastScan` | 请求该配置关闭 Fast Scan |
-| `ptrMode` | 选择核心使用的指针扫描模式；当前核心接受 `0` 至 `3` |
+| `ptrMode` | 提供适配器指针模式；当前核心接受 `0` 至 `3` |
 
 建议参考内存模型最接近的已有适配器，不要凭经验猜测指针模式或字节序配置。配置时应考虑目标主机的指针表示方式和数据字节序。
 
@@ -209,7 +211,7 @@ return adapter
 核心向内置适配器提供的辅助函数包括：
 
 - `emurpm.isValidPtr(...)`：进行基础 Host 指针范围校验。
-- `emurpm.withNativeMemory(function() ... end)`：映射层启用期间，如果适配器需要读取模拟器原生 Host 内存，可使用该函数执行读取。当前实现使用线程级原生内存旁路；它不是通用同步锁。
+- `emurpm.withNativeMemory(function() ... end)`：映射层启用期间，如果适配器需要读取模拟器原生 Host 内存，可使用该函数执行读取。该函数必须在 Cheat Engine 主线程调用；它使用按线程生效的原生内存旁路，不是通用同步锁。
 - `emurpm.regSym(name, address)`：根据地址是否有效注册或移除符号。
 - `emurpm.T(...)` 和 `emurpm.TF(...)`：生成本地化日志文本。
 
@@ -255,8 +257,8 @@ Pull Request 中应记录模拟器构建版本、Cheat Engine 版本及位数、
 
 ## 9. 当前源码参考
 
-- [适配器注册及核心辅助函数](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/autorun/emurpm.lua)
-- [Eden 适配器实现](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/autorun/emurpm/adapters/eden.lua)
-- [更新清单](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/manifest.txt)
+- [适配器注册及核心辅助函数](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/autorun/emurpm/core/mapper.lua)
+- [Eden 适配器实现](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/autorun/emurpm/adapters/eden.lua)
+- [更新清单](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/manifest.txt)
 
 相关页面：[内部架构概览](Architecture-Overview) · [语言包开发](Language-Pack-Development) · [贡献指南](Contributing-Guide)

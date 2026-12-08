@@ -35,11 +35,12 @@ See [Supported Emulators](Supported-Emulators) for the overview and individual a
 
 1. [Getting Started](Getting-Started) — install and perform the first mapping.
 2. [Installation](Installation) — installation, update, and removal details.
-3. [User Guide](User-Guide) — understand the plugin menu and main workflow.
-4. [Memory Mapping](Memory-Mapping) — configure Guest/Host regions and custom profiles.
-5. [Scanning and Value Types](Scanning-and-Value-Types) — use mapped memory with Cheat Engine scans.
-6. [Address Compatibility](Address-Compatibility) — understand console-native address layouts and cheat-code limitations.
-7. [Troubleshooting](Troubleshooting) — diagnose common setup and mapping issues.
+3. [Updater Guide](Updater-Guide) — updater 2.0.0 behavior, migration, and restart requirements.
+4. [User Guide](User-Guide) — understand the plugin menu and main workflow.
+5. [Memory Mapping](Memory-Mapping) — configure Guest/Host regions and custom profiles.
+6. [Scanning and Value Types](Scanning-and-Value-Types) — use mapped memory with Cheat Engine scans.
+7. [Address Compatibility](Address-Compatibility) — understand console-native address layouts and cheat-code limitations.
+8. [Troubleshooting](Troubleshooting) — diagnose common setup and mapping issues.
 
 ## Developer Center
 
@@ -47,9 +48,11 @@ The Developer Center collects the technical documentation for contributors who w
 
 1. [Developer Guide](Developer-Guide) — repository structure, extension points, shared interfaces, and development workflow.
 2. [Architecture Overview](Architecture-Overview) — startup sequence, adapter lifecycle, mapping flow, and Cheat Engine integration.
-3. [Adapter Development](Adapter-Development) — adapter metadata, required functions, matching logic, scanning, and cleanup.
-4. [Language Pack Development](Language-Pack-Development) — language file structure, loading rules, and translation conventions.
-5. [Contributing Guide](Contributing-Guide) — issue reports, pull requests, testing expectations, and contribution requirements.
+3. [Core Module Development](Core-Module-Development) — module boundaries, load order, shared state, and cleanup.
+4. [Adapter Development](Adapter-Development) — adapter metadata, required functions, matching logic, scanning, and cleanup.
+5. [Language Pack Development](Language-Pack-Development) — language file structure, loading rules, and translation conventions.
+6. [API and Global Variables](API-and-Global-Variables) — current adapter conventions and legacy script integration.
+7. [Contributing Guide](Contributing-Guide) — issue reports, pull requests, testing expectations, and contribution requirements.
 
 ## Important limitations
 
@@ -67,4 +70,4 @@ The Developer Center collects the technical documentation for contributors who w
 - [Pull Requests](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/pulls)
 - [License: GPL-3.0](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/LICENSE)
 
-**Documentation baseline:** `v2.2.0` (latest release at the time of this update). Check the [Releases page](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/releases) for newer versions.
+**Documentation baseline:** Git tag `v3.0.0`. See the [v3.0.0 source](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/tree/v3.0.0) and [Releases page](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/releases).

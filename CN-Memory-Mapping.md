@@ -59,6 +59,12 @@ EmuNote1
 
 手动覆盖生效期间，适配器后台定时器会暂停。
 
+## 32-bit Pointer Mode 与即时设置
+
+指针模式下拉框提供 **Auto [Active Mode]**、**Off**、**32-bit LE**、**32-bit MIPS LE (Mirror)** 和 **32-bit Big Endian**。Auto 显示有效模式，可采用适配器提供的模式或带保护条件的 Guest 布局启发式判断。手动选择优先，可随按进程保存的手动方案保存，并在映射激活时立即生效。此设置适用于相应的 32 位 Guest 指针，不会改变 Host 进程指针宽度。
+
+映射激活时，六种自定义数值类型开关、指针模式、**Disable Fast Scan** 和 **Expand 'All' Scan (1B/2B/Custom)** 会立即生效。修改区域行仍需点击 **Apply**。详见[内存扫描与数值类型](CN-Scanning-and-Value-Types)。
+
 ## 保存手动方案
 
 对于没有内置适配器的进程，选择 **Apply Emu Mapping [Manual Setup]**，自行填写 Guest/Host 地址范围。手动配置按进程名保存，之后附加匹配进程时可以自动应用。

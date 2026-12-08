@@ -2,6 +2,7 @@
 - [Home](Home)
 - [Getting Started](Getting-Started)
 - [Installation](Installation)
+- [Updater Guide](Updater-Guide)
 - [User Guide](User-Guide)
 - [Memory Mapping](Memory-Mapping)
 - [Scanning and Value Types](Scanning-and-Value-Types)
@@ -19,14 +20,17 @@
 ## Developer Center
 - [Developer Guide](Developer-Guide)
   - [Architecture Overview](Architecture-Overview)
+- [Core Module Development](Core-Module-Development)
   - [Adapter Development](Adapter-Development)
   - [Language Pack Development](Language-Pack-Development)
   - [Contributing Guide](Contributing-Guide)
+- [API and Global Variables](API-and-Global-Variables)
 
 ## 简体中文
 - [首页](CN-Home)
 - [快速开始](CN-Getting-Started)
 - [安装指南](CN-Installation)
+- [更新器指南](CN-Updater-Guide)
 - [使用手册](CN-User-Guide)
 - [内存映射](CN-Memory-Mapping)
 - [内存扫描与数值类型](CN-Scanning-and-Value-Types)
@@ -44,6 +48,8 @@
 ## 开发者中心
 - [开发者指南](CN-Developer-Guide)
   - [内部架构概览](CN-Architecture-Overview)
+  - [核心模块开发](CN-Core-Module-Development)
   - [适配器开发](CN-Adapter-Development)
   - [语言包开发](CN-Language-Pack-Development)
   - [贡献指南](CN-Contributing-Guide)
+- [API 与全局变量](CN-API-and-Global-Variables)

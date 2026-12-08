@@ -2,7 +2,7 @@
 
 English | [简体中文](CN-Language-Pack-Development)
 
-EmuRPM language packs are Lua modules discovered from `autorun/emurpm/lang/`. A language pack provides metadata for language selection and a `strings` table for UI text.
+EmuRPM language packs are Lua modules discovered from `autorun/emurpm/lang/` by `core/i18n.lua`. A language pack provides metadata for language selection and a `strings` table for UI text.
 
 ## 1. File location and loading rules
 
@@ -18,7 +18,7 @@ For example:
 autorun/emurpm/lang/ja.lua
 ```
 
-The current core:
+The current language module:
 
 1. Enumerates `*.lua` files in the language directory.
 2. Loads and executes each file.
@@ -109,21 +109,23 @@ Before submitting a language pack:
 7. Review the configuration form, menu items, status messages, About window, updater messages, and adapter logs.
 8. Confirm that a missing translation falls back cleanly to English rather than breaking the UI.
 
+Language packs can be reloaded with **About & Updates → Reload Plugins**. This reloads the language files and reapplies UI translations; it does not reload the core modules.
+
 ## 7. Update manifest
 
-If the language pack is distributed through the repository's incremental updater, add it to the root `manifest.txt` using the existing format:
+If the language pack is distributed through the repository's incremental updater, add it to the root `manifest.txt` using the current four-column format:
 
 ```text
-emurpm/lang/ja.lua|1.0.0|lang
+emurpm/lang/ja.lua|1.0.0|lang|<64-character SHA-256>
 ```
 
-The path is relative to the Cheat Engine `autorun/` directory. Keep the manifest version aligned with the language pack's `version` field and the release being prepared.
+The path is relative to the Cheat Engine `autorun/` directory. Replace the illustrative digest with the actual lowercase SHA-256 of the file, and keep the manifest version aligned with the language pack's `version` field.
 
 ## 8. Source references
 
-- [English baseline: `en.lua`](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/autorun/emurpm/lang/en.lua)
-- [Simplified Chinese pack: `zh_cn.lua`](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/autorun/emurpm/lang/zh_cn.lua)
-- [Language loader and selection logic](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/autorun/emurpm.lua)
-- [Update manifest](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/manifest.txt)
+- [English baseline: `en.lua`](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/autorun/emurpm/lang/en.lua)
+- [Simplified Chinese pack: `zh_cn.lua`](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/autorun/emurpm/lang/zh_cn.lua)
+- [Language loader and selection logic: `core/i18n.lua`](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/autorun/emurpm/core/i18n.lua)
+- [Update manifest](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/manifest.txt)
 
 Related: [Architecture Overview](Architecture-Overview) · [Adapter Development](Adapter-Development) · [Contributing Guide](Contributing-Guide)

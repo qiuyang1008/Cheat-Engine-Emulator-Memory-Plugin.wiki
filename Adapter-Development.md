@@ -2,7 +2,7 @@
 
 English | [简体中文](CN-Adapter-Development)
 
-This guide explains how to add an emulator adapter to the current EmuRPM source tree. It documents the implementation contract in core **2.1.0**; it is not a promise of a stable, versioned adapter SDK.
+This guide describes the adapter convention in the repository's Git tag `v3.0.0`. The convention is source-level integration, not a stable, separately versioned adapter SDK. Check the exact source revision you target before relying on a signature.
 
 ## 1. Before writing an adapter
 
@@ -28,7 +28,7 @@ For example:
 autorun/emurpm/adapters/exampleemu.lua
 ```
 
-The core enumerates Lua files in this directory, loads each file, executes it, and registers the returned table when it is a table with an `id` field. A load error, execution error, or invalid adapter interface is logged.
+The core enumerates Lua files in this directory, loads each file, executes it, and passes a returned table with an `id` field through `emurpm.registerAdapter()` validation. A load error, execution error, or invalid adapter interface is logged. Return the adapter table from the file; the loader performs registration, so adapter code should not register itself a second time.
 
 The adapter file should return its adapter table:
 
@@ -114,8 +114,10 @@ The current scan-profile keys are:
 | `be2` | Enables the 2-byte big-endian value type |
 | `be3` | Enables the 3-byte big-endian value type |
 | `be4` | Enables the 4-byte big-endian value type |
+| `floatBE` | Enables Float Big Endian |
+| `doubleBE` | Enables Double Big Endian |
 | `noFastScan` | Requests Fast Scan to be disabled for this profile |
-| `ptrMode` | Selects the pointer-scan mode used by the core; the current core accepts values from `0` through `3` |
+| `ptrMode` | Supplies the adapter pointer mode; the current core accepts values from `0` through `3` |
 
 Use the profile from the closest existing adapter as a starting point. Do not guess a pointer mode or enable value types without considering the target console's pointer representation and byte order.
 
@@ -209,7 +211,7 @@ return adapter
 The core exposes helpers used by built-in adapters:
 
 - `emurpm.isValidPtr(...)` for basic Host pointer-range validation.
-- `emurpm.withNativeMemory(function() ... end)` when adapter discovery must read the emulator's native Host memory while the mapping layer is active. The current helper provides a thread-scoped native-memory bypass; it is not a general synchronization primitive.
+- `emurpm.withNativeMemory(function() ... end)` when adapter discovery must read the emulator's native Host memory while the mapping layer is active. The helper must be called on the Cheat Engine main thread; it provides a thread-scoped native-memory bypass and is not a general synchronization primitive.
 - `emurpm.regSym(name, address)` for registering or removing a symbol based on whether the address is valid.
 - `emurpm.T(...)` and `emurpm.TF(...)` for localized log messages.
 
@@ -255,8 +257,8 @@ Record the emulator build, Cheat Engine version/bitness, game or test title, Win
 
 ## 9. Current source references
 
-- [Adapter registration and core helpers](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/autorun/emurpm.lua)
-- [Eden adapter implementation](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/autorun/emurpm/adapters/eden.lua)
-- [Update manifest](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/manifest.txt)
+- [Adapter registration and core helpers](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/autorun/emurpm/core/mapper.lua)
+- [Eden adapter implementation](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/autorun/emurpm/adapters/eden.lua)
+- [Update manifest](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/manifest.txt)
 
 Related: [Architecture Overview](Architecture-Overview) · [Language Pack Development](Language-Pack-Development) · [Contributing Guide](Contributing-Guide)

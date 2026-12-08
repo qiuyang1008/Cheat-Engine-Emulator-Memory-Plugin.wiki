@@ -13,6 +13,10 @@
 
 参见 [安装指南](CN-Installation)。
 
+## 核心模块加载失败
+
+确认 v3.0.0 的完整目录位于 `Cheat Engine/autorun/emurpm/core/`，且五个模块文件名分别为 `i18n.lua`、`hooks.lua`、`types.lua`、`mapper.lua` 和 `ui.lua`。重新复制完整发布目录并重启 Cheat Engine。若仍有错误，请在 **About & Updates** 中启用 **Enable Debug Log**，并在反馈中附上准确的加载错误。
+
 ## 适配器没有显示为 Ready
 
 1. 确认 CE 附加的是模拟器进程，而不是游戏启动器或其他辅助进程。
@@ -56,6 +60,14 @@
 外部内存写入可能绕过模拟器内部状态维护，包括 GPU 脏页追踪。写入成功不代表所有 GPU 渲染纹理或画面效果都会立即刷新。
 
 部分只读页面写入处理具有条件和适用范围。EmuRPM 不保证所有受保护页面或 GPU 管理页面都能安全修改。
+
+## 更新器无法创建目录或安装文件
+
+确认 Cheat Engine 对其 `autorun/` 目录具有写入权限。更新器 2.0.0 会先尝试调用 Windows `CreateDirectoryW` 创建缺失的父目录，再回退到 `lfs.mkdir`；但文件系统或权限错误仍可能导致安装失败。首次从 v2.x 迁移到 v3.0.0 时，请按[安装指南](CN-Installation)手动操作。其他更新失败时，可改用 Release ZIP，并查看更新器日志。
+
+## Cheat Engine 的 `All` 搜索设置没有恢复
+
+异常退出后，EmuRPM 会在 Cheat Engine 下次启动时尝试恢复设置。请打开 CE 扫描设置，检查 **Byte**、**2 Bytes** 和 **Custom types**。如果恢复没有生效，请手动设为所需状态。该恢复路径依赖 CE 设置可访问，在所有环境中都不保证成功。
 
 ## 在哪里查看日志？
 

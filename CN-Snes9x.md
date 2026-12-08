@@ -34,6 +34,18 @@ Super Nintendo / SFC (32-bit and 64-bit builds)
 
 地址布局兼容与金手指命令转换的区别，参见 [地址兼容性](CN-Address-Compatibility)。
 
+## v3.0.0 扫描配置默认值
+
+| 设置项 | 适配器默认值 |
+|---|---|
+| 32-bit Pointer Mode | Off |
+| 3 Bytes | 启用 |
+| Disable Fast Scan | 启用 |
+
+内置配置不会启用大端或浮点自定义类型。这些只是默认值，实际结果仍受用户设置和已识别区域影响。
+
+源码：[v3.0.0 Snes9x 适配器](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/autorun/emurpm/adapters/snes9x.lua)。
+
 ## 相关页面
 
 [已支持模拟器](CN-Supported-Emulators) · [内存映射](CN-Memory-Mapping) · [故障排查](CN-Troubleshooting)

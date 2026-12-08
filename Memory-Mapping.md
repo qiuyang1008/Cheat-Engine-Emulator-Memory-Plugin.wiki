@@ -59,6 +59,12 @@ For a built-in adapter:
 
 The adapter's background timer is paused while a manual override is active.
 
+## 32-bit Pointer Mode and live settings
+
+The selector offers **Auto [Active Mode]**, **Off**, **32-bit LE**, **32-bit MIPS LE (Mirror)**, and **32-bit Big Endian**. Auto displays the effective mode and can use an adapter-provided value or a guarded Guest-layout heuristic. A manual choice takes precedence, can be saved with a per-process manual profile, and applies immediately while mapping is active. It applies to relevant 32-bit Guest pointers; it does not change the Host process pointer width.
+
+While a mapping is active, the six custom value-type toggles, pointer mode, **Disable Fast Scan**, and **Expand 'All' Scan (1B/2B/Custom)** apply immediately. Editing region rows still requires **Apply**. See [Scanning and Value Types](Scanning-and-Value-Types).
+
 ## Saved manual profiles
 
 For a process without a built-in adapter, choose **Apply Emu Mapping [Manual Setup]** and define the Guest/Host ranges. Manual configurations are saved by process name and can be auto-applied on later attachments.

@@ -115,13 +115,15 @@ If testing is incomplete, state exactly what was and was not tested. Do not desc
 
 ## 7. Version and manifest updates
 
-The root `manifest.txt` uses this format:
+The v3.0.0 root `manifest.txt` uses this four-column format:
 
 ```text
-relative_path_under_autorun|version|category
+relative_path_under_autorun|version|category|sha256
 ```
 
-Current categories are `core`, `lang`, and `adapter`. If a change adds or updates a file distributed through the incremental updater, review the manifest and keep the corresponding component version accurate. The manifest is part of the release workflow; a source file that is not listed there may not be included in updater-driven delivery.
+Current categories are `core`, `lang`, and `adapter`. For each distributed Lua file, keep its version and category accurate and replace its SHA-256 when its contents change. The entry point and core modules use version `3.0.0` in this baseline; the updater uses `2.0.0`. Adapter and language-pack component versions are recorded per file. The updater checks the four-column manifest, validates the downloaded file's Lua syntax, version, and digest, and can only update files listed there.
+
+The v3.0.0 core is split between `autorun/emurpm.lua` and `autorun/emurpm/core/*.lua`. Changes to either require a Cheat Engine restart after installation. See [Installation](Installation) for the v2.x to v3.0.0 manual migration and [Updater Guide](Updater-Guide) for the updater behavior.
 
 ## 8. License and attribution
 

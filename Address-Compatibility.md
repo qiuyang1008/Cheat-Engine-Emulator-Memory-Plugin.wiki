@@ -29,6 +29,14 @@ EmuRPM does **not** automatically convert every cheat-code format into Cheat Eng
 
 A cheat code may contain logic beyond a raw memory address. Mapping an address range does not reproduce that logic.
 
+## Emulator and extension compatibility
+
+Automatic region detection depends on emulator-specific runtime structures, signatures, and APIs. Some Host allocation changes can be handled when the adapter can still recognize the relevant structures. Major internal layout changes can require an adapter update, and a new emulator fork is not automatically supported just because it shares an upstream codebase.
+
+Third-party adapters use the current source-level adapter convention; EmuRPM does not provide a separately versioned, compatibility-guaranteed SDK. Extensions that depend on internal core functions or UI state may need changes when the core implementation changes. See [Adapter Development](Adapter-Development) and [API and Global Variables](API-and-Global-Variables).
+
+The limitations of the **Double Big Endian** custom type and of writes to protected or GPU-managed pages are documented in [Scanning and Value Types](Scanning-and-Value-Types) and [Troubleshooting](Troubleshooting).
+
 ## Guest and Host symbols
 
 For Guest-native adapters, the project may register both Guest-side symbols and corresponding Host-side symbols where available.

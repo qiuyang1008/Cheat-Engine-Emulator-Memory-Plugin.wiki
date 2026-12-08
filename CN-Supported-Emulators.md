@@ -14,6 +14,20 @@
 | [Snes9x](CN-Snes9x) | Super Nintendo / SFC | WRAM、可选 SA-1/SuperFX 内存、存档/扩展 RAM、ROM 及受支持协处理器区域。 |
 | [Mesen](CN-Mesen) | 多种 8/16 位主机 | 当前主机核心对应的内存区域和符号；为兼容旧表保留 Host 地址符号约定。 |
 
+## v3.0.0 适配器扫描配置默认值
+
+| 适配器 | 指针模式 | `3 Bytes` | Disable Fast Scan |
+|---|---|---:|---|
+| Eden | Off | 否 | 未请求禁用 |
+| Ryubing | Off | 否 | 未请求禁用 |
+| Azahar | 32-bit LE | 否 | 未请求禁用 |
+| melonDS | 32-bit LE | 否 | 未请求禁用 |
+| PPSSPP | 32-bit MIPS LE (Mirror) | 否 | 未请求禁用 |
+| Snes9x | Off | 是 | 是 |
+| Mesen | Off；GBA 核心为 32-bit LE | 是 | 是 |
+
+内置配置不会启用 `2/3/4 Byte Big Endian`、`Float Big Endian` 和 `Double Big Endian`。“未请求禁用”表示适配器没有请求 EmuRPM 关闭 Fast Scan，不代表强制 CE 控件保持开启。用户设置可以改变实际生效值。详情见各适配器页面。
+
 ## 识别与维护机制
 
 每个适配器都使用对应模拟器的专属识别依据，而不是依赖一种通用特征。不同适配器可能使用模块元数据、页表特征、导出 API、可执行文件头、运行时内存表或内存区域拓扑。

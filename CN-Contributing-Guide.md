@@ -115,13 +115,15 @@ EmuRPM 采用 **GPL-3.0** 协议发布。提交代码即表示你同意该贡献
 
 ## 7. 版本与 manifest 更新
 
-仓库根目录的 `manifest.txt` 使用以下格式：
+v3.0.0 仓库根目录的 `manifest.txt` 使用以下四列格式：
 
 ```text
-relative_path_under_autorun|version|category
+relative_path_under_autorun|version|category|sha256
 ```
 
-当前类别包括 `core`、`lang` 和 `adapter`。如果新增或更新的文件需要通过增量更新器分发，应检查 manifest，并保证对应组件版本准确。manifest 是项目发布流程的一部分；未列入清单的源码文件，可能不会进入更新器分发流程。
+当前类别包括 `core`、`lang` 和 `adapter`。每个发布 Lua 文件都应使用准确的版本和类别；文件内容变化时必须更新 SHA-256。此基线中的入口和核心模块版本为 `3.0.0`，更新器版本为 `2.0.0`；适配器和语言包按文件记录各自组件版本。更新器会校验四列清单、下载文件的 Lua 语法、版本及摘要，并且只更新清单中列出的文件。
+
+v3.0.0 核心由 `autorun/emurpm.lua` 和 `autorun/emurpm/core/*.lua` 组成。安装这两类文件的修改后需要重启 Cheat Engine。v2.x 到 v3.0.0 的手动迁移见[安装指南](CN-Installation)；更新器行为见[更新器指南](CN-Updater-Guide)。
 
 ## 8. 开源协议与署名
 

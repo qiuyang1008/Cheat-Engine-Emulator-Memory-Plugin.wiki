@@ -23,6 +23,12 @@ Cheat Engine/
     ├── emurpm.lua
     └── emurpm/
         ├── updater.lua
+    ├── core/
+    │   ├── i18n.lua
+    │   ├── hooks.lua
+    │   ├── types.lua
+    │   ├── mapper.lua
+    │   └── ui.lua
         ├── lang/
         │   ├── en.lua
         │   └── zh_cn.lua
@@ -38,6 +44,10 @@ Cheat Engine/
 
 不要将文件放到 `autorun/autorun/`，也不要让它们继续嵌套在 ZIP 解压出来的外层文件夹中。
 
+## 从 v2.x 升级到 v3.0.0
+
+首次迁移到 v3.0.0 时，请手动下载 v3.0.0 Release ZIP。退出 Cheat Engine，解压 `emurpm.lua` 和完整的 `emurpm/` 目录，覆盖 `Cheat Engine/autorun/` 下的 EmuRPM 文件，然后重新启动 Cheat Engine。v3.0.0 将核心模块放在 `emurpm/core/` 下；旧版 v2.x 目录结构不包含这些文件。请勿依赖 v2.x 更新器执行这次首次结构迁移。
+
 ## 验证安装
 
 重新启动 Cheat Engine 后，顶部菜单栏应出现 **Emulator Memory**。该菜单提供映射操作和配置入口。
@@ -51,9 +61,9 @@ Cheat Engine/
 
 ## 更新
 
-EmuRPM 内置增量更新器。插件会检查更新，但不会自动下载并覆盖文件。用户主动更新的入口位于 **About & Updates**。
+EmuRPM 内置可选的 2.0.0 版增量更新器。启动时检查更新不会自动下载或覆盖文件。用户主动更新的入口位于 **About & Updates**。
 
-更新器会在安装前检查 Lua 语法，并使用临时文件和备份文件进行替换；替换失败时会尝试回滚。适配器和语言包更新后支持热重载；核心引擎更新则会提示重启 Cheat Engine。
+更新器会在安装前检查 Lua 语法和 SHA-256，尝试创建缺失的父目录，并使用临时文件和备份文件替换；替换失败时会尝试回滚。适配器和语言包更新后可热重载；入口文件、核心模块或更新器更新则会提示重启 Cheat Engine。详见[更新器指南](CN-Updater-Guide)。
 
 手动更新时，请先关闭 Cheat Engine，再用新版本发布包中的文件替换原文件。建议先备份现有 `emurpm/` 文件夹。
 

@@ -34,6 +34,16 @@ For supported emulators, **Auto Address** runs a detection pass and previews the
 - In manual override mode, the adapter's background timer is paused so that it does not overwrite the custom values.
 - Run **Auto Address** again and apply to return to automatic detection.
 
+## 32-bit Pointer Mode
+
+The selector offers **Auto [Active Mode]**, **Off**, **32-bit LE**, **32-bit MIPS LE (Mirror)**, and **32-bit Big Endian**. Auto displays the current effective mode and can use an adapter-provided mode or a guarded Guest-layout heuristic. A manual selection overrides the adapter/automatic result and can be saved with a per-process manual profile. Changes take effect immediately while mapping is active. These choices apply to relevant 32-bit Guest pointer layouts; they do not change the Host process pointer width and are not a general setting for 64-bit Switch pointers.
+
+## Live scan settings
+
+While mapping is active, the six custom value-type toggles, **32-bit Pointer Mode**, **Disable Fast Scan**, and **Expand 'All' Scan (1B/2B/Custom)** take effect immediately. Editing a memory-region row still requires **Apply**.
+
+The editor starts with 12 rows and can expand to a maximum capacity of 128. Address validation, region conflicts, and available address space still determine which rows can be applied. See [Scanning and Value Types](Scanning-and-Value-Types) for custom-type precision and `All`-scan behavior.
+
 ## Automatic application on process attach
 
 The **Auto-apply mapping on process attach** option allows a matching process to receive its saved/available mapping automatically when attached. Confirm the mapping in the configuration window before relying on it for a particular game.

@@ -34,6 +34,18 @@ Where the adapter uses Guest-native mapping, corresponding Guest and Host symbol
 
 See [Address Compatibility](Address-Compatibility) for the difference between address-layout compatibility and cheat-command translation.
 
+## Scan-profile defaults (v3.0.0)
+
+| Setting | Adapter default |
+|---|---|
+| 32-bit Pointer Mode | 32-bit MIPS LE (Mirror) |
+| 3 Bytes | Disabled |
+| Disable Fast Scan | Not requested by this adapter profile |
+
+The built-in profile also leaves its big-endian and floating-point custom types disabled. These are defaults; user settings and the detected region still matter.
+
+Source: [PPSSPP adapter at v3.0.0](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/autorun/emurpm/adapters/ppsspp.lua).
+
 ## Related pages
 
 [Supported Emulators](Supported-Emulators) · [Memory Mapping](Memory-Mapping) · [Troubleshooting](Troubleshooting)

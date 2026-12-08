@@ -23,6 +23,12 @@ Cheat Engine/
     ├── emurpm.lua
     └── emurpm/
         ├── updater.lua
+    ├── core/
+    │   ├── i18n.lua
+    │   ├── hooks.lua
+    │   ├── types.lua
+    │   ├── mapper.lua
+    │   └── ui.lua
         ├── lang/
         │   ├── en.lua
         │   └── zh_cn.lua
@@ -38,6 +44,10 @@ Cheat Engine/
 
 Do not place the files in `autorun/autorun/` or leave them nested inside the ZIP's outer folder.
 
+## Upgrade from v2.x to v3.0.0
+
+For the first migration to v3.0.0, download the v3.0.0 Release ZIP manually. Exit Cheat Engine, extract `emurpm.lua` and the complete `emurpm/` directory, overwrite the EmuRPM files under `Cheat Engine/autorun/`, then restart Cheat Engine. v3.0.0 places the core modules under `emurpm/core/`; older v2.x layouts do not include them. Do not rely on the v2.x updater for this initial structural migration.
+
 ## Verify the installation
 
 After restarting Cheat Engine, the top menu bar should contain **Emulator Memory**. The menu provides access to mapping actions and configuration.
@@ -51,9 +61,9 @@ If the menu is missing:
 
 ## Update
 
-EmuRPM includes an incremental updater. It checks for updates without automatically downloading and overwriting files. User-initiated update actions are available through **About & Updates**.
+EmuRPM includes the optional version 2.0.0 incremental updater. Its startup check does not automatically download or overwrite files. User-initiated update actions are available through **About & Updates**.
 
-The updater checks Lua syntax before installation and uses temporary/backup-file replacement with rollback on replacement failure. Adapter and language-pack updates can be hot-reloaded; core-engine updates request a Cheat Engine restart.
+The updater validates Lua syntax and SHA-256 before installation, attempts to create missing parent directories, and uses temporary/backup-file replacement with rollback attempts on replacement failure. Adapter and language-pack updates can be hot-reloaded; entry-point, core-module, and updater updates request a Cheat Engine restart. See [Updater Guide](Updater-Guide) for details.
 
 For manual updates, close Cheat Engine first and replace the project files with the files from the new release. Keeping a backup of the existing `emurpm/` folder is recommended.
 

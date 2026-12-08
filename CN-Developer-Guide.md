@@ -1,54 +1,58 @@
 # 开发者指南
 
-[English](Developer-Guide) | 简体中文
+[English](Developer-Guide) | **简体中文**
 
-本栏目面向希望新增模拟器支持、翻译界面、理解核心实现，或参与缺陷修复与文档完善的开发者。
+本指南为基于 v3.0.0 源码开展开发的贡献者提供入口，概述模块结构并链接到更具体的扩展说明。
 
-## 开发者文档
-
-| 页面 | 内容 |
-|---|---|
-| [内部架构概览](Architecture-Overview) | 核心组件、启动流程、进程识别、映射生命周期及清理机制 |
-| [适配器开发](Adapter-Development) | 适配器加载、必需回调、区域记录、扫描配置和测试 |
-| [语言包开发](Language-Pack-Development) | Lua 语言包结构、自动识别、回退机制和验证 |
-| [贡献指南](Contributing-Guide) | Issue 反馈、开发流程、Pull Request、测试要求及开源协议 |
-
-## 仓库目录结构
-
-安装文件位于 Cheat Engine 的 `autorun/` 目录：
+## 仓库目录
 
 ```text
 autorun/
-├── emurpm.lua
+├── emurpm.lua                 # 入口及有序核心加载器
 └── emurpm/
-    ├── updater.lua
-    ├── lang/
-    │   ├── en.lua
-    │   └── zh_cn.lua
-    └── adapters/
-        ├── azahar.lua
-        ├── eden.lua
-        ├── melonds.lua
-        ├── mesen.lua
-        ├── ppsspp.lua
-        ├── ryubing.lua
-        └── snes9x.lua
+    ├── core/                  # i18n、hooks、types、mapper、ui
+    ├── adapters/              # 内置模拟器适配器
+    ├── lang/                  # 英文和简体中文语言包
+    └── updater.lua            # 可选更新器
+manifest.txt                   # 更新器使用的文件版本、类别和 SHA-256
 ```
 
-## 扩展入口概览
+启动顺序和架构见[内部架构概览](CN-Architecture-Overview)；模块职责与生命周期边界见[核心模块开发](CN-Core-Module-Development)。
 
-- **模拟器适配器：** 核心会动态发现 `autorun/emurpm/adapters/` 下的 Lua 文件。当前源码要求提供 `match`、`start`、`stop`、`scanOnce` 四个函数，详见[适配器开发](Adapter-Development)。
-- **语言包：** `autorun/emurpm/lang/` 下的 Lua 文件需要返回包含 `code` 和 `strings` 的表，详见[语言包开发](Language-Pack-Development)。
-- **外部映射变量：** 已公开的全局变量包括 `EmuBase`、`EmuAddr`、`EmuSize`、`EmuNote`，多个区域可使用带编号的变量。
-- **外部映射提交入口：** 核心包含 `emurpm.applyGlobals(regionCount, opts)`。使用时应先核对当前实现，不要仅凭函数名推断调用细节或返回值。
-- **更新清单：** 根目录 `manifest.txt` 使用 `relative_path_under_autorun|version|category` 格式，类别为 `core`、`lang`、`adapter`。
+## 初始化与生命周期
 
-## 接口稳定性说明
+入口依次加载 `i18n.lua`、`hooks.lua`、`types.lua`、`mapper.lua` 和 `ui.lua`。五个模块全部加载后，入口加载语言包、解析当前语言、创建映射界面、读取偏好、按需恢复之前保存的 `All` 扫描设置、发现适配器、加载可选更新器、创建菜单、应用翻译并处理当前进程。
 
-以上扩展入口说明的是当前仓库的实现方式，不代表项目已经发布独立、带版本号的 SDK。开发时应以目标核心版本中的实际回调签名和辅助函数行为为准。Wiki 与源码出现差异时，应以公开源码为权威依据。
+适配器从 `autorun/emurpm/adapters/` 动态发现，语言包从 `autorun/emurpm/lang/` 动态发现。适配器文件返回的表会由加载器校验并注册；适配器不需要自行调用 `emurpm.registerAdapter()`。
 
-## 开源协议与致谢
+自定义数值类型注册及 Fast Scan 守护属于 `core/types.lua`。底层内存钩子由 `core/hooks.lua` 管理。不要将钩子所有权转给适配器，也不要把核心钩子模块当成可重载插件。
 
-EmuRPM 基于 GPL-3.0 协议发布。README 说明，核心 API Hook 基础建立在 Cheat Engine 作者 Dark Byte 的原版 `emurpm.lua` 之上，并进行了大幅重构和扩展。
+## 扩展入口与兼容性
 
-相关页面：[已支持模拟器](Supported-Emulators) · [故障排查](Troubleshooting) · [项目仓库](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin)
+| 扩展类型 | 当前约定 | 参考 |
+|---|---|---|
+| 模拟器适配器 | 返回包含唯一 `id` 和必需回调的适配器表；使用当前映射器辅助函数提交区域和扫描选项。 | [适配器开发](CN-Adapter-Development) |
+| 语言包 | 返回包含语言 `code` 和 `strings` 的表；代码支持默认值的其他字段可选。 | [语言包开发](CN-Language-Pack-Development) |
+| 旧脚本 | 现有 `EmuBase*`、`EmuAddr*`、数值类型及扫描全局变量通过兼容路径读取。 | [API 与全局变量](CN-API-and-Global-Variables) |
+
+这些是源码层面的集成约定，不是单独版本化的 SDK。核心函数、UI 控件字段、`emurpm._ctx` 和运行状态都可能调整。依赖名称或签名之前，请检查 v3.0.0 对应源码。
+
+## 诊断与贡献流程
+
+复现适配器或映射问题时，可在 **About & Updates → Enable Debug Log** 中启用调试日志。记录准确的模拟器构建版本、Cheat Engine 版本及位数、游戏状态、映射行和相关日志片段；不要附带无关的个人路径。
+
+修改前先阅读对应模块和一个相近的内置实现。发布文件变化时，应使版本值与 `manifest.txt` 保持一致；清单记录每个发布 Lua 文件的版本、类别和 SHA-256。贡献时遵循[贡献指南](CN-Contributing-Guide)中的仓库流程及许可证要求。
+
+适配器或语言包在适用时可以使用 **Reload Plugins** 重载。修改 `emurpm.lua`、`emurpm/core/*.lua` 或更新器后，需要完整重启 Cheat Engine。文档修改应同步维护中英文对应页。
+
+## 延伸阅读
+
+- [内部架构概览](CN-Architecture-Overview)
+- [核心模块开发](CN-Core-Module-Development)
+- [适配器开发](CN-Adapter-Development)
+- [语言包开发](CN-Language-Pack-Development)
+- [API 与全局变量](CN-API-and-Global-Variables)
+- [更新器指南](CN-Updater-Guide)
+- [贡献指南](CN-Contributing-Guide)
+
+**源码基线：** [Git Tag `v3.0.0`](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/tree/v3.0.0)。

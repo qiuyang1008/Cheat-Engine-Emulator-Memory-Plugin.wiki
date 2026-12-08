@@ -1,19 +1,25 @@
 # Architecture Overview
 
-English | [简体中文](CN-Architecture-Overview)
+**English** | [简体中文](CN-Architecture-Overview)
 
-This page describes the current EmuRPM implementation architecture. It is based on the repository's `main` branch and core version **2.1.0**. The architecture and extension points may change in later releases.
+This page describes the implementation at the Git tag [`v3.0.0`](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/tree/v3.0.0). The core is a set of ordered Lua modules; `autorun/emurpm.lua` is the entry point and loader.
 
-## 1. Repository layout
+## Project layout
 
 ```text
-autorun/
-├── emurpm.lua                 # Core engine, UI, memory mapping, lifecycle
+Cheat Engine/autorun/
+├── emurpm.lua
 └── emurpm/
-    ├── updater.lua            # Optional updater module
+    ├── updater.lua                 # optional updater (v2.0.0)
+    ├── core/
+    │   ├── i18n.lua
+    │   ├── hooks.lua
+    │   ├── types.lua
+    │   ├── mapper.lua
+    │   └── ui.lua
     ├── lang/
-    │   ├── en.lua             # English language pack and fallback baseline
-    │   └── zh_cn.lua          # Simplified Chinese language pack
+    │   ├── en.lua
+    │   └── zh_cn.lua
     └── adapters/
         ├── azahar.lua
         ├── eden.lua
@@ -22,136 +28,74 @@ autorun/
         ├── ppsspp.lua
         ├── ryubing.lua
         └── snes9x.lua
-
-manifest.txt                   # Incremental updater manifest
 ```
 
-The files are separated by responsibility:
+## Module responsibilities
 
-| Component | Responsibility |
+| Component | Responsibility in v3.0.0 |
 |---|---|
-| `emurpm.lua` | Initializes the suite, builds the UI, loads extensions, detects the attached process, coordinates adapters, and installs/restores the memory mapping layer |
-| `adapters/*.lua` | Emulator-specific process matching, memory discovery, region validation, symbols, and game lifecycle handling |
-| `lang/*.lua` | UI translations and language metadata |
-| `updater.lua` | Optional update functionality; loaded only when the file is present |
-| `manifest.txt` | Lists distributable files, their component versions, and categories |
+| `emurpm.lua` | Creates shared runtime state and paths, prepares the internal module context, loads the five core modules in order, then starts the suite. |
+| `core/i18n.lua` | Discovers language packs, chooses a language, provides `T` / `TF` translation helpers, and logging. |
+| `core/hooks.lua` | Owns the native-memory helpers and Cheat Engine hooks for `ReadProcessMemory`, `WriteProcessMemory`, and `VirtualQueryEx`, including Guest-to-Host region routing and thread-scoped native bypass. |
+| `core/types.lua` | Registers and unloads the six optional custom value types; manages the Fast Scan guard and reversible `All` scan extension with startup recovery state. |
+| `core/mapper.lua` | Parses mapping fields, validates and arbitrates Guest regions, resolves pointer mode, synchronizes adapters, and applies or restores mappings. |
+| `core/ui.lua` | Builds the mapping and About forms, menus, saved profiles, adapter and process lifecycle handlers, and plugin reload controls. |
+| `adapters/*.lua` | Detects emulator-specific runtime state, discovers Guest/Host regions, and supplies scan-profile defaults. |
+| `lang/*.lua` | English and Simplified Chinese translation packs. |
+| `updater.lua` | Optional update checks, downloads, file validation, installation and restart/reload handling. |
 
-## 2. Startup sequence
+## Loading and initialization
 
-At startup, the core performs the following high-level sequence:
+The entry point loads the modules in a defined order. The modules share the `emurpm` namespace and the internal `emurpm._ctx` table prepared by the entry point. Their order is part of the current implementation; do not reorder modules based on the directory tree alone.
 
-1. Resolves the Cheat Engine `autorun` directory and EmuRPM subdirectories.
-2. Loads language packs from `emurpm/lang/*.lua`.
-3. Loads saved preferences and builds the mapping configuration form.
-4. Loads adapter modules from `emurpm/adapters/*.lua`.
-5. Attempts to load the optional updater.
-6. Builds the main menu, applies translations, and checks the currently attached process.
-
-Lua files are discovered from their directories and loaded as modules. A language file must return a valid language table. An adapter file must return an adapter table that passes the core's registration checks.
-
-## 3. Adapter discovery and process matching
-
-The core loads adapter files and registers returned tables. The current registration contract requires these functions:
-
-- `match(procKey, is64, modSet)`
-- `start()`
-- `stop()`
-- `scanOnce(previewOnly)`
-
-The optional metadata fields are `name`, `version`, and `priority`. Missing values receive defaults in the core. Adapters are sorted by ascending `priority`, then by name.
-
-Process matching uses two passes:
-
-1. The core first calls each adapter's `match` function with the process key and target bitness, without a module set.
-2. If no adapter matches, the core enumerates modules and calls `match` again with a lower-case module-name set.
-
-The second pass helps adapters recognize executables whose names differ from the usual process name, or emulators whose relevant implementation is exposed through a module. An adapter should avoid broad matching that could claim unrelated processes.
-
-## 4. Memory discovery and mapping flow
-
-A typical adapter performs these operations:
-
-1. Identify the emulator process and determine whether a game is loaded.
-2. Read emulator-specific runtime structures or query supported APIs.
-3. Validate candidate Host addresses, sizes, and region relationships.
-4. Convert the discovered regions into a list of Guest/Host mapping records.
-5. Submit the records through `emurpm.syncAdapterRegions(...)`.
-
-The current region record fields are:
-
-| Field | Meaning | Default / validation |
-|---|---|---|
-| `base` | Host base address | Required; must pass `emurpm.isValidPtr` |
-| `addr` | Guest virtual start address | Defaults to `0` |
-| `size` | Region size in bytes | `nil` means the mapper's unlimited-range handling; a supplied size must be a positive number |
-| `note` | Region description | Defaults to an empty string |
-| `enable` | Whether the region is enabled | Defaults to `true`; only explicit `false` disables it |
-
-The current `syncAdapterRegions` implementation caps accepted regions at `HARD_MAX_REGIONS` (128). Invalid Host bases and invalid supplied sizes are skipped. The helper also transfers the adapter's scan profile into the core.
-
-When `previewOnly` is true, the core fills the configuration form for review without activating the mapping. When it is false, the core applies the region configuration and associates it with the adapter.
-
-## 5. Cheat Engine integration
-
-After a valid mapping is applied, the core installs its memory mapping layer so Cheat Engine can use Guest addresses while the adapter supplies the corresponding Host regions. The mapping layer handles the relevant memory read, write, and query operations.
-
-The core also manages restoration of native Cheat Engine memory behavior. This is important when:
-
-- the user restores native memory mode;
-- the attached process changes or closes;
-- an adapter is stopped or replaced;
-- the plugin is reloaded.
-
-Adapter code should not independently replace or manipulate the core's API hooks. Use the documented mapping helpers and let the core own hook lifecycle.
-
-## 6. Runtime states
-
-The current core uses the following `runMode` values:
-
-| State | Meaning |
-|---|---|
-| `idle` | No active mapping workflow |
-| `adapter_wait` | A matched adapter is active and waiting for a game or usable game-memory layout |
-| `adapter_active` | Adapter-discovered regions are actively mapped |
-| `adapter_manual` | The user has manually changed an adapter-provided configuration; adapter synchronization is paused |
-| `manual_active` | A manually configured mapping is active without adapter-driven discovery |
-
-These are implementation state names, not a public state-machine API. They are useful when reading logs and the core source.
-
-## 7. Game close and process-change cleanup
-
-Adapters should clear their own cached addresses and registered symbols when the game closes. They can then call:
-
-```lua
-emurpm.onAdapterGameClosed(adapter)
+```mermaid
+flowchart TD
+    A[autorun/emurpm.lua] --> B[core/i18n.lua]
+    B --> C[core/hooks.lua]
+    C --> D[core/types.lua]
+    D --> E[core/mapper.lua]
+    E --> F[core/ui.lua]
+    F --> G[Load language packs and resolve language]
+    G --> H[Build mapping UI and load preferences]
+    H --> I[Recover saved All-scan settings if needed]
+    I --> J[Discover and load adapters]
+    J --> K[Load optional updater]
+    K --> L[Build menu and apply translations]
+    L --> M[Handle current process state]
+    M --> N[Optional startup update check]
 ```
 
-The core clears EmuRPM mapping globals and the configuration form, restores native memory mode while keeping the adapter in its waiting state, and updates the status UI.
+Language files are discovered from `emurpm/lang/`; adapter files are discovered from `emurpm/adapters/`. The loader validates returned language and adapter tables and reports load errors in its diagnostics.
 
-When the attached process changes, the core performs broader cleanup: it removes the mapping hook, restores native behavior, stops the active adapter, clears mapping globals, and then detects the new process. Adapter implementations should not assume that a Host address remains valid after a game or process transition.
+## Adapter discovery and mapping flow
 
-## 8. Shared helpers and extension boundaries
+The core first calls each adapter's `match(procKey, is64, nil)`. If no adapter matches, it enumerates process modules and retries with a lower-case module-name set. Registered adapters are ordered by `priority` and name. A matching process name is not sufficient evidence that a game's memory layout is ready.
 
-The current core exposes helper functions used by the built-in adapters, including:
+An adapter discovers and validates Host ranges, then submits region records and scan-profile options through `emurpm.syncAdapterRegions(...)`. The mapper checks the records, resolves overlaps and Guest address limits, and applies the accepted rows. The default form has 12 rows and can be expanded up to 128; that capacity does not guarantee that all submitted rows will pass validation or be mapped.
 
-- `emurpm.isValidPtr(addr, is64)`
-- `emurpm.alignUp(value, alignment)`
-- `emurpm.readSignedInt32(address)`
-- `emurpm.readU32FromBytes(bytes, index)`
-- `emurpm.readU64FromBytes(bytes, index)`
-- `emurpm.regSym(name, address)`
-- `emurpm.withNativeMemory(callback)`
-- `emurpm.syncAdapterRegions(adapter, regions, scanOpts, previewOnly)`
-- `emurpm.onAdapterGameClosed(adapter)`
-- `emurpm.T(key, ...)` and `emurpm.TF(key, fallbackEn, ...)`
+The mapper distinguishes Guest virtual addresses, used by the mapped CE view, from Host process addresses, which point into emulator memory. Adapter-specific optional regions can vary by game and emulator build.
 
-These names and signatures reflect the current source. They are not a separately versioned or compatibility-guaranteed SDK. Before using one, inspect its implementation in the core version you are targeting.
+## Cheat Engine hooks and limitations
 
-## 9. Source references
+`hooks.lua` owns the low-level API hooks. Adapter code should not install or replace these hooks itself. The hooks route relevant reads, writes, and queries through the active region table. A 64-bit read-only-page write path is conditional and reports protection-restoration failures; it is not a guarantee that protected pages can be safely changed. External writes can also bypass emulator bookkeeping such as GPU dirty-page tracking, so a successful memory write may not refresh the game's rendered state.
 
-- [Core engine: `autorun/emurpm.lua`](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/autorun/emurpm.lua)
-- [Adapter example: Eden](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/autorun/emurpm/adapters/eden.lua)
-- [English language pack](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/autorun/emurpm/lang/en.lua)
-- [Update manifest](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/manifest.txt)
+`withNativeMemory(callback)` temporarily requests native CE memory behavior for work that needs the unvirtualized process view. The helper is restricted to the CE main thread and is not a general synchronization primitive. This does not establish that all plugin callbacks or custom types are thread-safe.
 
-Related: [Developer Guide](Developer-Guide) · [Adapter Development](Adapter-Development) · [Language Pack Development](Language-Pack-Development) · [Contributing Guide](Contributing-Guide)
+## Reload and restart behavior
+
+The About window's **Reload Plugins** action reloads language packs, adapters, and the optional updater, then refreshes translations and process state. It does not reload the core modules or the active low-level hooks. Use a full Cheat Engine restart after changing `emurpm.lua` or anything under `emurpm/core/`.
+
+The updater follows the same distinction: adapter and language-pack changes can be hot-reloaded when applicable; an update to the entry point, a core module, or the updater requests a Cheat Engine restart. See [Updater Guide](Updater-Guide).
+
+## Extension boundary
+
+Adapter tables and the region-sync convention are the current integration surface used by the built-in adapters. They are not a separately versioned SDK. `emurpm._ctx`, most core functions, UI fields, and runtime state are implementation details. Check the exact target tag before depending on them; see [Adapter Development](Adapter-Development), [Core Module Development](Core-Module-Development), and [API and Global Variables](API-and-Global-Variables).
+
+## Source references
+
+- [`autorun/emurpm.lua`](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/autorun/emurpm.lua)
+- [Core modules](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/tree/v3.0.0/autorun/emurpm/core)
+- [Adapters](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/tree/v3.0.0/autorun/emurpm/adapters)
+- [`updater.lua` and `manifest.txt`](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/manifest.txt)
+
+Related: [Developer Guide](Developer-Guide) · [Adapter Development](Adapter-Development) · [Language Pack Development](Language-Pack-Development)

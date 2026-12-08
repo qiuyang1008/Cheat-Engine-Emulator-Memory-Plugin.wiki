@@ -13,6 +13,10 @@ This page covers checks that can be performed without assuming a specific emulat
 
 See [Installation](Installation).
 
+## A core module fails to load
+
+Check that the complete v3.0.0 directory exists under `Cheat Engine/autorun/emurpm/core/` and that the five files are named `i18n.lua`, `hooks.lua`, `types.lua`, `mapper.lua`, and `ui.lua`. Recopy the complete release folder and restart Cheat Engine. If the error remains, enable **Enable Debug Log** in **About & Updates** and include the exact load error in a report.
+
 ## No adapter is shown as Ready
 
 1. Confirm that Cheat Engine is attached to the emulator process, not the game launcher or another helper process.
@@ -56,6 +60,14 @@ Invalid or overlapping rows may be skipped with diagnostic information.
 External memory writes may bypass emulator-side bookkeeping, including GPU dirty-page tracking. A successful write does not guarantee that every GPU-rendered texture or effect refreshes immediately.
 
 Some read-only page write handling is conditional and limited. EmuRPM does not guarantee that every protected or GPU-managed page can be modified safely.
+
+## The updater cannot create a folder or install a file
+
+Confirm that Cheat Engine can write under its `autorun/` directory. Updater 2.0.0 attempts to create missing parent folders with Windows `CreateDirectoryW` and then `lfs.mkdir`, but filesystem or permission errors can still stop installation. For an initial v2.x to v3.0.0 migration, use the manual steps in [Installation](Installation). For other failures, use the Release ZIP if needed and review the updater log.
+
+## Cheat Engine's `All` scan settings were not restored
+
+After an abnormal exit, EmuRPM attempts recovery during the next Cheat Engine startup. Open Cheat Engine's scan settings and check **Byte**, **2 Bytes**, and **Custom types**. If recovery did not apply, set them to the values you want manually. The recovery path depends on CE settings access and is not guaranteed in every environment.
 
 ## Where can I find logs?
 

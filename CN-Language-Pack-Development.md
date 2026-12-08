@@ -2,7 +2,7 @@
 
 [English](Language-Pack-Development) | 简体中文
 
-EmuRPM 语言包是通过 `autorun/emurpm/lang/` 动态发现的 Lua 模块。语言包包含供语言选择使用的元数据，以及存放界面文本的 `strings` 表。
+EmuRPM 语言包是由 `core/i18n.lua` 从 `autorun/emurpm/lang/` 动态发现的 Lua 模块。语言包包含供语言选择使用的元数据，以及存放界面文本的 `strings` 表。
 
 ## 1. 文件位置与加载规则
 
@@ -18,7 +18,7 @@ autorun/emurpm/lang/
 autorun/emurpm/lang/ja.lua
 ```
 
-当前核心程序会：
+当前语言模块会：
 
 1. 枚举语言目录中的 `*.lua` 文件；
 2. 加载并执行每个文件；
@@ -109,21 +109,23 @@ return {
 7. 检查配置窗口、主菜单、状态消息、“关于”窗口、更新器消息及适配器日志。
 8. 确认缺少翻译时能正常回退到英文，不会破坏界面。
 
+语言包可以通过 **About & Updates → Reload Plugins** 重载。该操作会重新加载语言文件并应用界面翻译，不会重载核心模块。
+
 ## 7. 更新清单
 
-如果语言包需要通过仓库增量更新器分发，应在根目录 `manifest.txt` 中按现有格式增加：
+如果语言包需要通过仓库增量更新器分发，应在根目录 `manifest.txt` 中按当前四列格式增加：
 
 ```text
-emurpm/lang/ja.lua|1.0.0|lang
+emurpm/lang/ja.lua|1.0.0|lang|<64 位小写十六进制 SHA-256>
 ```
 
-路径相对于 Cheat Engine 的 `autorun/` 目录。manifest 中的版本应与语言包 `version` 字段及本次发布版本保持一致。
+路径相对于 Cheat Engine 的 `autorun/` 目录。示例摘要只是占位符，发布时应换成该文件实际的小写 SHA-256；manifest 版本应与语言包 `version` 字段一致。
 
 ## 8. 源码参考
 
-- [英文基线：`en.lua`](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/autorun/emurpm/lang/en.lua)
-- [简体中文语言包：`zh_cn.lua`](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/autorun/emurpm/lang/zh_cn.lua)
-- [语言包加载与选择逻辑](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/autorun/emurpm.lua)
-- [更新清单](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/main/manifest.txt)
+- [英文基线：`en.lua`](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/autorun/emurpm/lang/en.lua)
+- [简体中文语言包：`zh_cn.lua`](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/autorun/emurpm/lang/zh_cn.lua)
+- [语言包加载与选择逻辑：`core/i18n.lua`](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/autorun/emurpm/core/i18n.lua)
+- [更新清单](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/manifest.txt)
 
 相关页面：[内部架构概览](Architecture-Overview) · [适配器开发](Adapter-Development) · [贡献指南](Contributing-Guide)

@@ -34,6 +34,18 @@ Where the adapter uses Guest-native mapping, corresponding Guest and Host symbol
 
 See [Address Compatibility](Address-Compatibility) for the difference between address-layout compatibility and cheat-command translation.
 
+## Scan-profile defaults (v3.0.0)
+
+| Setting | Adapter default |
+|---|---|
+| 32-bit Pointer Mode | Off |
+| 3 Bytes | Enabled |
+| Disable Fast Scan | Enabled |
+
+The profile leaves the big-endian and floating-point custom types disabled. These are defaults; user settings and the detected region still matter.
+
+Source: [Snes9x adapter at v3.0.0](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/blob/v3.0.0/autorun/emurpm/adapters/snes9x.lua).
+
 ## Related pages
 
 [Supported Emulators](Supported-Emulators) · [Memory Mapping](Memory-Mapping) · [Troubleshooting](Troubleshooting)

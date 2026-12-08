@@ -1,54 +1,58 @@
 # Developer Guide
 
-English | [简体中文](CN-Developer-Guide)
+**English** | [简体中文](CN-Developer-Guide)
 
-This section is for developers who want to add emulator support, translate the interface, understand the core, or contribute fixes and documentation.
-
-## Developer documentation
-
-| Topic | What it covers |
-|---|---|
-| [Architecture Overview](Architecture-Overview) | Core components, startup flow, process detection, mapping lifecycle, and cleanup |
-| [Adapter Development](Adapter-Development) | Adapter loading, required callbacks, region records, scan profiles, and testing |
-| [Language Pack Development](Language-Pack-Development) | Lua language-pack structure, automatic detection, fallback behavior, and validation |
-| [Contributing Guide](Contributing-Guide) | Issue reports, development workflow, Pull Requests, testing expectations, and license |
+This guide is an entry point for developers working against the v3.0.0 source baseline. It summarizes the modular layout and points to the narrower extension references.
 
 ## Repository layout
 
-Installed files are organized under Cheat Engine's `autorun/` directory:
-
 ```text
 autorun/
-├── emurpm.lua
+├── emurpm.lua                 # entry point and ordered core loader
 └── emurpm/
-    ├── updater.lua
-    ├── lang/
-    │   ├── en.lua
-    │   └── zh_cn.lua
-    └── adapters/
-        ├── azahar.lua
-        ├── eden.lua
-        ├── melonds.lua
-        ├── mesen.lua
-        ├── ppsspp.lua
-        ├── ryubing.lua
-        └── snes9x.lua
+    ├── core/                  # i18n, hooks, types, mapper, ui
+    ├── adapters/              # built-in emulator adapters
+    ├── lang/                  # English and Simplified Chinese packs
+    └── updater.lua            # optional updater
+manifest.txt                   # updater file versions, categories, SHA-256 values
 ```
 
-## Extension points at a glance
+See [Architecture Overview](Architecture-Overview) for the startup sequence and [Core Module Development](Core-Module-Development) for responsibilities and lifecycle boundaries.
 
-- **Adapters:** Lua files in `autorun/emurpm/adapters/` are discovered by the core. The current source requires `match`, `start`, `stop`, and `scanOnce`; see [Adapter Development](Adapter-Development).
-- **Language packs:** Lua files in `autorun/emurpm/lang/` are discovered when they return a table containing `code` and `strings`; see [Language Pack Development](Language-Pack-Development).
-- **External mapping values:** the documented globals include `EmuBase`, `EmuAddr`, `EmuSize`, and `EmuNote`, with numbered forms for additional rows.
-- **External mapping entry point:** the core contains `emurpm.applyGlobals(regionCount, opts)`. Review the current implementation before relying on calling details or return semantics.
-- **Update manifest:** root `manifest.txt` uses `relative_path_under_autorun|version|category`, with categories `core`, `lang`, and `adapter`.
+## Initialization and lifecycle
 
-## Interface stability
+The entry point loads the core modules in this order: `i18n.lua`, `hooks.lua`, `types.lua`, `mapper.lua`, then `ui.lua`. After all five load, it loads language packs, resolves the active language, builds the mapping form, reads preferences, recovers a pending `All` scan-settings backup if present, discovers adapters, loads the optional updater, builds the menu, applies translations, and handles the attached process.
 
-These extension points describe the current repository implementation, not a separately versioned SDK. Confirm callback signatures and helper behavior in the exact core version you are targeting. The public source is the authoritative reference when the Wiki and code differ.
+Adapter files are discovered from `autorun/emurpm/adapters/`; language packs are discovered from `autorun/emurpm/lang/`. A returned adapter table is validated and registered by the loader. An adapter does not need to call `emurpm.registerAdapter()` itself.
 
-## License and attribution
+The custom value-type registration and Fast Scan guard belong to `core/types.lua`. The low-level memory hooks belong to `core/hooks.lua`. Do not transfer hook ownership to an adapter or treat the core hook module as a reloadable plug-in.
 
-EmuRPM is distributed under GPL-3.0. The README acknowledges that the core API-hooking foundation builds on and substantially reworks the original `emurpm.lua` by Dark Byte in the Cheat Engine repository.
+## Extension points and compatibility
 
-Related: [Supported Emulators](Supported-Emulators) · [Troubleshooting](Troubleshooting) · [Repository](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin)
+| Extension | Current convention | Reference |
+|---|---|---|
+| Emulator adapter | Return an adapter table with a unique `id` and the required callbacks. Submit regions and scan options using the current mapper helper. | [Adapter Development](Adapter-Development) |
+| Language pack | Return a table with a language `code` and `strings`; other metadata is optional/defaulted where supported. | [Language Pack Development](Language-Pack-Development) |
+| Legacy scripts | Existing `EmuBase*`, `EmuAddr*`, type, and scan globals are consumed through the compatibility path. | [API and Global Variables](API-and-Global-Variables) |
+
+These are source-level integration conventions, not a separately versioned SDK. Core functions, UI control fields, `emurpm._ctx`, and runtime state can change. Check the v3.0.0 source before depending on a name or signature.
+
+## Diagnostics and contribution workflow
+
+Use **About & Updates → Enable Debug Log** when reproducing an adapter or mapping issue. Record the exact emulator build, Cheat Engine version and bitness, game state, mapping rows, and relevant log excerpt. Avoid sharing unrelated personal paths.
+
+For changes, first read the relevant module and a similar built-in implementation. Keep version values and `manifest.txt` entries consistent when release files change; the manifest records each distributed Lua file's version, category, and SHA-256. Follow the existing repository contribution and license requirements in [Contributing Guide](Contributing-Guide).
+
+Changing an adapter or language pack can use **Reload Plugins** where applicable. Changes to `emurpm.lua`, `emurpm/core/*.lua`, or the updater require a full Cheat Engine restart. Documentation edits should update the English and Chinese counterparts together.
+
+## Further reading
+
+- [Architecture Overview](Architecture-Overview)
+- [Core Module Development](Core-Module-Development)
+- [Adapter Development](Adapter-Development)
+- [Language Pack Development](Language-Pack-Development)
+- [API and Global Variables](API-and-Global-Variables)
+- [Updater Guide](Updater-Guide)
+- [Contributing Guide](Contributing-Guide)
+
+**Source baseline:** [Git tag `v3.0.0`](https://github.com/qiuyang1008/Cheat-Engine-Emulator-Memory-Plugin/tree/v3.0.0).
